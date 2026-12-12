@@ -1,0 +1,17 @@
+# Local / runtime
+.env
+*.log
+.DS_Store
+Thumbs.db
+
+# Uploaded database dumps & backups (contain live data — never commit)
+uploads/*.sql
+uploads/*.rar
+uploads/*.zip
+uploads/*.7z
+uploads/*.bak
+uploads/db.php
+
+# Editors
+.vscode/
+.idea/
