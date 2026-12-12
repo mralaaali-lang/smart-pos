@@ -1,0 +1,10 @@
+# Block direct access to database dumps, archives and logs
+Options -Indexes
+
+<FilesMatch "\.(sql|rar|zip|7z|bak|log|ini|env)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

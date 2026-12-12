@@ -343,7 +343,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `username`, `password`, `full_name`, `role`) VALUES
-(1, 'admin', 'admin', 'ِAlaa Ali', 'admin'),
+(1, 'admin', '$2y$10$W9X2QhPR.Kh0aEIjarb8EOcHqFJ9y1cSifhjwOhLJFLejt7EqzPS6', 'ِAlaa Ali', 'admin'),
 (2, 'cashier', '$2y$10$6AnIs5N0DuVhHGUdltUof.yKB1oaWHSJ8nUGb32OGvIDeDp6rc58y', 'cashier', 'cashier'),
 (3, 'ali', '$2y$10$83cTRoLFRWkMOFpTi99m1.S2KHqBFncfyV67yEgs72T97j1wJh3He', 'ali', 'manager'),
 (4, '', '$2y$10$X0UBUhg4YGmtUMcn5jUJ8.JjQgRYE4jBc5AkftfpqdiLVWS2jOp1a', '', 'cashier');

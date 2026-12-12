@@ -1,0 +1,9 @@
+# uploads/ must only serve static images — never execute code here.
+Options -Indexes -ExecCGI
+
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .phps .pht
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .phps .pht
+
+<FilesMatch "\.(php|phtml|php3|php4|php5|php7|phps|pht|cgi|pl|py|sh|sql|rar|zip|7z|bak)$">
+    Require all denied
+</FilesMatch>
