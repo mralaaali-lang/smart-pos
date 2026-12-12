@@ -7,6 +7,7 @@ header('Content-Type: application/json; charset=utf-8');
 // Store settings are admin-only; role is verified against the database.
 require_role_fresh($conn, ['admin']);
 require_post();
+require_csrf();
 
 $res_name    = trim((string)($_POST['res_name'] ?? ''));
 $store_code  = trim((string)($_POST['store_code'] ?? ''));

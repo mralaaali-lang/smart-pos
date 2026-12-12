@@ -6,6 +6,9 @@ header('Content-Type: application/json; charset=utf-8');
 
 $user = require_login();
 
+require_post();
+require_csrf();
+
 $type = (string)($_GET['type'] ?? '');
 $id   = intval($_GET['id'] ?? 0);
 

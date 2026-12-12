@@ -10,6 +10,9 @@ if ($action == 'fetch') {
     $result = mysqli_query($conn, "SELECT * FROM suppliers ORDER BY id DESC");
     echo json_encode(mysqli_fetch_all($result, MYSQLI_ASSOC), JSON_UNESCAPED_UNICODE);
 } elseif ($action == 'save') {
+    require_post();
+    require_csrf();
+
     $id = intval($_POST['id'] ?? 0);
     $name = mysqli_real_escape_string($conn, $_POST['name'] ?? '');
     $phone = mysqli_real_escape_string($conn, $_POST['phone'] ?? '');

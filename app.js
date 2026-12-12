@@ -1289,7 +1289,7 @@ function printOrder(orderId) {
 
 function deleteData(type, id) {
     if (!confirm("هل أنت متأكد من الحذف؟")) return;
-    fetch(`delete_entry.php?type=${type}&id=${id}`)
+    fetch(`delete_entry.php?type=${type}&id=${id}`, { method: 'POST' })
     .then(r => r.json())
     .then(res => {
         if (res.success) {
@@ -1306,7 +1306,7 @@ function deleteData(type, id) {
 }
 function deleteUser(id) {
     if (!confirm("هل أنت متأكد من حذف هذا المستخدم؟")) return;
-    fetch(`delete_entry.php?type=user&id=${id}`)
+    fetch(`delete_entry.php?type=user&id=${id}`, { method: 'POST' })
     .then(r => r.json())
     .then(res => {
         if (res.success) {

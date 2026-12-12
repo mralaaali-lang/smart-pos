@@ -22,6 +22,7 @@ if (!in_array($user['role'], ['admin', 'manager'], true)) {
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     item_reply(405, 'طريقة الطلب غير مسموحة');
 }
+require_csrf();
 
 $id       = intval($_POST['item_id'] ?? 0);
 $name     = trim((string)($_POST['name'] ?? ''));

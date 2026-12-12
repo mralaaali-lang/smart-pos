@@ -2,6 +2,7 @@
 session_start();
 if (!isset($_SESSION['user_id'])) { header("Location: index.php"); exit(); }
 include 'db.php'; 
+require_once 'auth_guard.php';
 
 // --- الجزء المضاف: جلب اسم ولوجو المطعم من الإعدادات ---
 $settings = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM restaurant_settings WHERE id=1"));
@@ -18,6 +19,7 @@ while($row = mysqli_fetch_assoc($item_result)) { $db_menu[] = $row; }
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <meta name="csrf-token" content="<?php echo htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8'); ?>">
     <title><?php echo $system_name; ?> - النظام الذكي</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <style>
@@ -75,6 +77,7 @@ while($row = mysqli_fetch_assoc($item_result)) { $db_menu[] = $row; }
         .btn-pay { width: 100%; background: var(--primary); color: white; border: none; padding: 20px; border-radius: 18px; font-weight: 900; font-size: 19px; cursor: pointer; margin-top: 20px; transition: 0.3s; }
         .btn-pay:hover { opacity: 0.9; transform: scale(0.98); }
     </style>
+    <script src="csrf.js"></script>
 </head>
 <body>
 

@@ -1,5 +1,6 @@
 <?php
 include 'db.php'; 
+require_once 'auth_guard.php';
 if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'], ['admin', 'manager'])) {
     header("Location: index.php");
     exit();
@@ -16,9 +17,11 @@ $today_orders = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as total
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?php echo htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8'); ?>">
     <title><?php echo $system_name; ?> - لوحة الإدارة</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <script src="csrf.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <style>
         :root { --primary: #6c5ce7; --primary-light: #a29bfe; --primary-dark: #4a3cb5; }

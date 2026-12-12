@@ -115,3 +115,23 @@ function require_role_page(array $roles): array
     }
     return $user;
 }
+
+/** Returns (and lazily creates) the CSRF token for this session. */
+function csrf_token(): string
+{
+    if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+/** Rejects state-changing requests that do not carry the session CSRF token. */
+function require_csrf(): void
+{
+    $sent = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_POST['csrf_token'] ?? '');
+    $known = $_SESSION['csrf_token'] ?? '';
+
+    if (!is_string($sent) || $sent === '' || !is_string($known) || $known === '' || !hash_equals($known, $sent)) {
+        json_fail(403, 'انتهت صلاحية الجلسة أو النموذج، أعد تحميل الصفحة وحاول مرة أخرى');
+    }
+}

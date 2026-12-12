@@ -7,6 +7,7 @@ header('Content-Type: application/json; charset=utf-8');
 // Any logged-in user (cashier included) may create an order.
 require_login();
 require_post();
+require_csrf();
 
 $data = json_decode(file_get_contents('php://input'), true);
 

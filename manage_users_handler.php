@@ -23,6 +23,7 @@ if ($action !== 'save') {
 }
 
 require_post();
+require_csrf();
 
 $id       = intval($_POST['id'] ?? 0);
 $name     = trim((string)($_POST['full_name'] ?? ''));
