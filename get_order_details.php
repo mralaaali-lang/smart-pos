@@ -1,5 +1,7 @@
 <?php
 include 'db.php';
+require_once 'auth_guard.php';
+require_login();
 header('Content-Type: application/json; charset=utf-8');
 
 $order_id = intval($_GET['id'] ?? $_GET['order_id'] ?? 0);

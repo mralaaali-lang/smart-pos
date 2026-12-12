@@ -3,6 +3,8 @@ error_reporting(0);
 header('Content-Type: application/json; charset=utf-8');
 
 include 'db.php';
+require_once 'auth_guard.php';
+require_login();
 
 if (!$conn) {
     die(json_encode(["error" => "Connection failed"]));

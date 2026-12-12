@@ -4,6 +4,8 @@
  * تم الاحتفاظ به للتوثيق فقط.
  */
 include 'db.php';
+require_once 'auth_guard.php';
+require_role(['admin', 'manager']);
 $data = json_decode(file_get_contents('php://input'), true);
 
 if($data){

@@ -1,4 +1,7 @@
-<?php include 'db.php'; ?>
+<?php include 'db.php';
+require_once 'auth_guard.php';
+require_login();
+?>
 <div class="settings-wrapper">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
         <h2>📦 إدارة المخازن والفروع</h2>

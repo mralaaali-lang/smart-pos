@@ -1,3 +1,4 @@
+<?php require_once 'auth_guard.php'; require_role_page(['admin', 'manager']); ?>
 <div style="padding:10px;">
     <h4 style="color:#007bff; margin-bottom:20px;">💰 تقرير وتحليل المبيعات</h4>
 

@@ -1,6 +1,8 @@
 <?php
 header('Content-Type: application/json');
 include 'db.php';
+require_once 'auth_guard.php';
+require_login();
 
 if (!$conn) {
     die(json_encode(["error" => "Connection failed: " . mysqli_connect_error()]));

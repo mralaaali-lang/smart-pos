@@ -1,5 +1,7 @@
 <?php
 include 'db.php';
+require_once 'auth_guard.php';
+require_role(['admin', 'manager']);
 header('Content-Type: application/json; charset=utf-8');
 
 $action = $_GET['action'] ?? '';

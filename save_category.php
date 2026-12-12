@@ -1,32 +1,89 @@
 <?php
 include 'db.php';
+require_once 'auth_guard.php';
+
 header('Content-Type: text/html; charset=utf-8');
 
-$id = isset($_POST['id']) && !empty($_POST['id']) ? intval($_POST['id']) : null;
-$name = mysqli_real_escape_string($conn, $_POST['name'] ?? '');
-$image_name = "";
+function category_reply(int $status, string $message): void
+{
+    http_response_code($status);
+    echo $message;
+    exit;
+}
 
-if (isset($_FILES['image']) && $_FILES['image']['error'] == 0) {
-    $image_name = "cat_" . time() . "_" . preg_replace("/[^a-zA-Z0-9._-]/", "_", $_FILES['image']['name']);
-    if (!file_exists('uploads')) { mkdir('uploads', 0777, true); }
-    move_uploaded_file($_FILES['image']['tmp_name'], "uploads/" . $image_name);
+$user = session_user();
+if ($user === null) {
+    category_reply(401, 'انتهت الجلسة، سجّل الدخول من جديد');
+}
+if (!in_array($user['role'], ['admin', 'manager'], true)) {
+    category_reply(403, 'ليس لديك صلاحية لتعديل الأقسام');
+}
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+    category_reply(405, 'طريقة الطلب غير مسموحة');
+}
+
+$id   = isset($_POST['id']) && $_POST['id'] !== '' ? intval($_POST['id']) : null;
+$name = trim((string)($_POST['name'] ?? ''));
+
+if ($name === '') {
+    category_reply(400, 'اسم القسم مطلوب');
+}
+
+$imageName = null;
+
+if (isset($_FILES['image']) && ($_FILES['image']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+    if ($_FILES['image']['error'] !== UPLOAD_ERR_OK) {
+        category_reply(400, 'تعذّر رفع الصورة');
+    }
+    if ($_FILES['image']['size'] > 5 * 1024 * 1024) {
+        category_reply(400, 'حجم الصورة يجب أن يكون أقل من 5 ميجابايت');
+    }
+
+    $allowed = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif'];
+    $ext = strtolower(pathinfo((string)$_FILES['image']['name'], PATHINFO_EXTENSION));
+
+    $info = @getimagesize($_FILES['image']['tmp_name']);
+    if (!$info || !isset($info['mime']) || !in_array($info['mime'], $allowed, true)) {
+        category_reply(400, 'الملف ليس صورة مدعومة (jpg, png, webp, gif)');
+    }
+    if (!isset($allowed[$ext]) || $allowed[$ext] !== $info['mime']) {
+        category_reply(400, 'امتداد الصورة لا يطابق محتواها');
+    }
+
+    $uploadDir = __DIR__ . '/uploads';
+    if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true)) {
+        category_reply(500, 'تعذّر تجهيز مجلد الرفع');
+    }
+
+    $imageName = 'cat_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+    if (!move_uploaded_file($_FILES['image']['tmp_name'], $uploadDir . '/' . $imageName)) {
+        category_reply(500, 'تعذّر حفظ الصورة');
+    }
 }
 
 if ($id) {
-    if ($image_name != "") {
-        $sql = "UPDATE categories SET name='$name', image='$image_name' WHERE id='$id'";
+    if ($imageName !== null) {
+        $stmt = $conn->prepare('UPDATE categories SET name = ?, image = ? WHERE id = ?');
+        $stmt->bind_param('ssi', $name, $imageName, $id);
     } else {
-        $sql = "UPDATE categories SET name='$name' WHERE id='$id'";
+        $stmt = $conn->prepare('UPDATE categories SET name = ? WHERE id = ?');
+        $stmt->bind_param('si', $name, $id);
     }
-    $msg = "تم تحديث القسم بنجاح ✅";
+    $msg = 'تم تعديل القسم بنجاح ✅';
 } else {
-    $sql = "INSERT INTO categories (name, image) VALUES ('$name', '$image_name')";
-    $msg = "تم إضافة القسم بنجاح ✅";
+    $stmt = $conn->prepare('INSERT INTO categories (name, image) VALUES (?, ?)');
+    $stmt->bind_param('ss', $name, $imageName);
+    $msg = 'تم إضافة القسم بنجاح ✅';
 }
 
-if (mysqli_query($conn, $sql)) {
+if (!$stmt) {
+    category_reply(500, 'خطأ في قاعدة البيانات');
+}
+
+if ($stmt->execute()) {
+    $stmt->close();
     echo $msg;
 } else {
-    echo "خطأ في قاعدة البيانات: " . mysqli_error($conn);
+    $stmt->close();
+    category_reply(500, 'تعذّر حفظ القسم');
 }
-?>

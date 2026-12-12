@@ -1,5 +1,7 @@
 <?php
 include 'db.php';
+require_once 'auth_guard.php';
+require_login();
 header('Content-Type: application/json; charset=utf-8');
 
 $inv_id = intval($_GET['inv_id'] ?? 0);

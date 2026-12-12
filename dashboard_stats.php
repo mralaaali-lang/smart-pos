@@ -1,5 +1,7 @@
 <?php
 include 'db.php';
+require_once 'auth_guard.php';
+require_login();
 header('Content-Type: application/json; charset=utf-8');
 
 $days = isset($_GET['days']) ? min(max(intval($_GET['days']), 1), 90) : 7;

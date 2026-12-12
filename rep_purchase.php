@@ -1,3 +1,4 @@
+<?php require_once 'auth_guard.php'; require_role_page(['admin', 'manager']); ?>
 <div style="padding:10px;">
     <h4 style="color:#6f42c1; margin-bottom:20px;">🛒 تقرير المشتريات</h4>
 

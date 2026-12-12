@@ -1,52 +1,95 @@
 <?php
 include 'db.php';
+require_once 'auth_guard.php';
 
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
-    die(json_encode(['success' => false, 'message' => 'غير مصرح لك']));
-}
+header('Content-Type: application/json; charset=utf-8');
 
-$res_name = mysqli_real_escape_string($conn, $_POST['res_name'] ?? '');
-$store_code = mysqli_real_escape_string($conn, $_POST['store_code'] ?? '');
-$email = mysqli_real_escape_string($conn, $_POST['email'] ?? '');
-$phone = mysqli_real_escape_string($conn, $_POST['phone'] ?? '');
-$address = mysqli_real_escape_string($conn, $_POST['address'] ?? '');
-$city = mysqli_real_escape_string($conn, $_POST['city'] ?? '');
-$header_note = mysqli_real_escape_string($conn, $_POST['header_note'] ?? '');
-$footer_note = mysqli_real_escape_string($conn, $_POST['footer_note'] ?? '');
+// Store settings are admin-only; role is verified against the database.
+require_role_fresh($conn, ['admin']);
+require_post();
 
-$logo_query = "";
-if (isset($_FILES['logo']) && $_FILES['logo']['error'] == 0) {
-    $target_dir = "uploads/";
-    if (!file_exists($target_dir)) { mkdir($target_dir, 0777, true); }
-    $file_ext = pathinfo($_FILES["logo"]["name"], PATHINFO_EXTENSION);
-    $file_name = "logo_" . time() . "." . $file_ext;
-    $target_file = $target_dir . $file_name;
-    if (move_uploaded_file($_FILES["logo"]["tmp_name"], $target_file)) {
-        $logo_query = ", logo='$file_name'";
+$res_name    = trim((string)($_POST['res_name'] ?? ''));
+$store_code  = trim((string)($_POST['store_code'] ?? ''));
+$email       = trim((string)($_POST['email'] ?? ''));
+$phone       = trim((string)($_POST['phone'] ?? ''));
+$address     = trim((string)($_POST['address'] ?? ''));
+$city        = trim((string)($_POST['city'] ?? ''));
+$header_note = trim((string)($_POST['header_note'] ?? ''));
+$footer_note = trim((string)($_POST['footer_note'] ?? ''));
+
+$logoName = null;
+
+if (isset($_FILES['logo']) && ($_FILES['logo']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+    if ($_FILES['logo']['error'] !== UPLOAD_ERR_OK) {
+        json_fail(400, 'تعذّر رفع الشعار');
+    }
+    if ($_FILES['logo']['size'] > 5 * 1024 * 1024) {
+        json_fail(400, 'حجم الشعار يجب أن يكون أقل من 5 ميجابايت');
+    }
+
+    $allowed = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif', 'svg' => 'image/svg+xml'];
+    $ext = strtolower(pathinfo((string)$_FILES['logo']['name'], PATHINFO_EXTENSION));
+
+    if ($ext === 'svg') {
+        // SVG is served as a static asset only; refuse files that embed scripts.
+        $svg = (string)file_get_contents($_FILES['logo']['tmp_name']);
+        if (preg_match('/<\s*script|on\w+\s*=|javascript:/i', $svg)) {
+            json_fail(400, 'ملف SVG يحتوي على كود غير مسموح');
+        }
+    } else {
+        $info = @getimagesize($_FILES['logo']['tmp_name']);
+        if (!$info || !isset($info['mime']) || !in_array($info['mime'], $allowed, true)) {
+            json_fail(400, 'الشعار ليس صورة مدعومة (jpg, png, webp, gif, svg)');
+        }
+        if (!isset($allowed[$ext]) || $allowed[$ext] !== $info['mime']) {
+            json_fail(400, 'امتداد الشعار لا يطابق محتواه');
+        }
+    }
+
+    $uploadDir = __DIR__ . '/uploads';
+    if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true)) {
+        json_fail(500, 'تعذّر تجهيز مجلد الرفع');
+    }
+
+    $logoName = 'logo_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+    if (!move_uploaded_file($_FILES['logo']['tmp_name'], $uploadDir . '/' . $logoName)) {
+        json_fail(500, 'تعذّر حفظ الشعار');
     }
 }
 
-$check = mysqli_query($conn, "SELECT id FROM restaurant_settings WHERE id=1");
-if (mysqli_num_rows($check) == 0) {
-    $sql = "INSERT INTO restaurant_settings (id, res_name, store_code, email, phone, address, city, header_note, footer_note)
-            VALUES (1, '$res_name', '$store_code', '$email', '$phone', '$address', '$city', '$header_note', '$footer_note')";
-} else {
-    $sql = "UPDATE restaurant_settings SET
-            res_name='$res_name',
-            store_code='$store_code',
-            email='$email',
-            phone='$phone',
-            address='$address',
-            city='$city',
-            header_note='$header_note',
-            footer_note='$footer_note'
-            $logo_query
-            WHERE id=1";
+$exists = mysqli_query($conn, 'SELECT id FROM restaurant_settings WHERE id = 1');
+if (!$exists) {
+    json_fail(500, 'خطأ في قاعدة البيانات');
 }
 
-if (mysqli_query($conn, $sql)) {
-    echo json_encode(['success' => true, 'message' => 'تم تحديث إعدادات المخزن بنجاح ✅']);
+if (mysqli_num_rows($exists) === 0) {
+    $stmt = $conn->prepare('INSERT INTO restaurant_settings (id, res_name, store_code, email, phone, address, city, header_note, footer_note, logo)
+                            VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    if (!$stmt) {
+        json_fail(500, 'خطأ في قاعدة البيانات');
+    }
+    $stmt->bind_param('sssssssss', $res_name, $store_code, $email, $phone, $address, $city, $header_note, $footer_note, $logoName);
 } else {
-    echo json_encode(['success' => false, 'message' => 'حدث خطأ أثناء الحفظ: ' . mysqli_error($conn)]);
+    $stmt = $conn->prepare('UPDATE restaurant_settings SET res_name = ?, store_code = ?, email = ?, phone = ?, address = ?, city = ?, header_note = ?, footer_note = ? WHERE id = 1');
+    if (!$stmt) {
+        json_fail(500, 'خطأ في قاعدة البيانات');
+    }
+    $stmt->bind_param('ssssssss', $res_name, $store_code, $email, $phone, $address, $city, $header_note, $footer_note);
 }
-?>
+
+if (!$stmt->execute()) {
+    $stmt->close();
+    json_fail(500, 'تعذّر حفظ الإعدادات');
+}
+$stmt->close();
+
+if ($logoName !== null) {
+    $logoStmt = $conn->prepare('UPDATE restaurant_settings SET logo = ? WHERE id = 1');
+    if ($logoStmt) {
+        $logoStmt->bind_param('s', $logoName);
+        $logoStmt->execute();
+        $logoStmt->close();
+    }
+}
+
+echo json_encode(['success' => true, 'message' => 'تم تحديث إعدادات المخزن بنجاح ✅'], JSON_UNESCAPED_UNICODE);

@@ -1,3 +1,4 @@
+<?php require_once 'auth_guard.php'; require_role_page(['admin', 'manager']); ?>
 <div style="background:white; border-radius:10px; padding:20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
     <h3 style="margin-top:0; color:#d32f2f;">🔄 مرتجع مبيعات</h3>
     

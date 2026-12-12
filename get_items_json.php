@@ -1,5 +1,7 @@
 <?php
 include 'db.php';
+require_once 'auth_guard.php';
+require_login();
 header('Content-Type: application/json');
 
 // أضفنا حقل image للاستعلام

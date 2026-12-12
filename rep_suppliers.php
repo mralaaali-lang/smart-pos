@@ -1,3 +1,4 @@
+<?php require_once 'auth_guard.php'; require_role_page(['admin', 'manager']); ?>
 <div style="padding:10px;">
     <h4 style="color:#198754; margin-bottom:20px;">🚚 كشف حسابات الموردين</h4>
 

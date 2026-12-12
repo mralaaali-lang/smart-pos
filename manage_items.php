@@ -1,3 +1,4 @@
+<?php require_once 'auth_guard.php'; require_role_page(['admin', 'manager']); ?>
 <div style="background:white; border:1px solid #ddd; border-radius:8px; padding:20px;">
     <h3>🗂️ كارت الصنف</h3>
     <form id="itemForm" style="display:grid; grid-template-columns: 1.5fr 1fr; gap:20px; text-align:right;">

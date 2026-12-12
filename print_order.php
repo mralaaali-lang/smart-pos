@@ -1,5 +1,7 @@
 <?php
 include 'db.php';
+require_once 'auth_guard.php';
+require_login_page();
 
 if (!isset($_GET['id'])) { die("رقم الفاتورة غير موجود"); }
 $order_id = intval($_GET['id']);

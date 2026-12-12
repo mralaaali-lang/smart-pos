@@ -1,3 +1,4 @@
+<?php require_once 'auth_guard.php'; require_role_page(['admin', 'manager']); ?>
 <h4 style="color:#d32f2f;">🚨 تقرير النواقص (أصناف شارفت على الانتهاء)</h4>
 <table style="width:100%; border-collapse:collapse; margin-top:10px;">
     <thead>

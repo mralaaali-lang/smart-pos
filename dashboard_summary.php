@@ -1,5 +1,7 @@
 <?php
 include 'db.php';
+require_once 'auth_guard.php';
+require_login();
 
 // جلب بعض الإحصائيات السريعة من قاعدة البيانات
 $count_items = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as total FROM items"))['total'] ?? 0;

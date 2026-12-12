@@ -1,5 +1,7 @@
 <?php
 include 'db.php';
+require_once 'auth_guard.php';
+require_login();
 $edit_id = intval($_GET['id'] ?? 1);
 $res = mysqli_query($conn, "SELECT * FROM restaurant_settings WHERE id=$edit_id");
 $settings = mysqli_fetch_assoc($res);
